@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>GemFinder ULTRA PRO</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
+
+<script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Inter,system-ui,sans-serif;
+    background:#050816;
+    color:white;
+    overflow:hidden;
+}
+
+#tsparticles{
+    position:fixed;
+    inset:0;
+    z-index:-1;
+}
+
+.glass{
+    background:rgba(255,255,255,.04);
+    backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.06);
+}
+
+.gradient{
+    background:linear-gradient(to right,#10b981,#06b6d4,#8b5cf6);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.token-row{
+    transition:.25s;
+}
+
+.token-row:hover{
+    background:rgba(255,255,255,.05);
+    transform:translateY(-2px);
+}
+
+.live{
+    animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse{
+    0%{transform:scale(1);opacity:1}
+    50%{transform:scale(1.5);opacity:.3}
+    100%{transform:scale(1);opacity:1}
+}
+
+.scroll::-webkit-scrollbar{
+    width:6px;
+}
+
+.scroll::-webkit-scrollbar-thumb{
+    background:#10b981;
+    border-radius:20px;
+}
+
+.buying{
+    color:#10b981;
+    font-weight:700;
+}
+
+.selling{
+    color:#ef4444;
+    font-weight:700;
+}
+
+.badge{
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:700;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="tsparticles"></div>
+
+<audio id="ping-audio"
+src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
+
+<div id="live-stream"
+class="fixed top-5 right-5 z-50 space-y-3">
+</div>
+
+<div class="h-screen flex flex-col">
+
+    <!-- TOP -->
+    <div class="glass border-b border-white/5 p-4">
+
+        <div class="flex items-center justify-between">
+
+            <div class="flex items-center gap-3">
+
+                <div class="w-14 h-14 rounded-3xl bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center text-black text-3xl font-black">
+                    G
+                </div>
+
+                <div>
+
+                    <div class="text-4xl font-black gradient">
+                        GemFinder
+                    </div>
+
+                    <div class="flex items-center gap-2 text-sm text-emerald-300">
+
+                        <div class="w-2 h-2 bg-green-400 rounded-full live"></div>
+
+                        ORGANIC MEME TERMINAL
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="flex gap-3">
+
+                <select id="narrative-filter"
+                class="glass px-4 py-3 rounded-2xl">
+
+                    <option value="all">All</option>
+                    <option value="AI">AI</option>
+                    <option value="PEPE">PEPE</option>
+                    <option value="DOG">DOG</option>
+                    <option value="CAT">CAT</option>
+
+                </select>
+
+                <button
+                onclick="fetchNewPairs()"
+                class="bg-cyan-500 text-black px-5 py-3 rounded-2xl font-bold">
+
+                    Refresh
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- BODY -->
+    <div class="flex-1 overflow-hidden flex">
+
+        <!-- LEFT -->
+        <div class="w-[35%] border-r border-white/5 overflow-auto scroll"
+        id="tokens-list">
+        </div>
+
+        <!-- CENTER -->
+        <div class="flex-1 overflow-auto scroll p-4">
+
+            <div id="current-token"></div>
+
+            <div id="metrics-panel" class="mt-4"></div>
+
+        </div>
+
+        <!-- RIGHT -->
+        <div class="w-[320px] border-l border-white/5 overflow-auto scroll p-4">
+
+            <div class="glass rounded-[30px] p-5 mb-4">
+
+                <div class="text-zinc-400 text-sm mb-4">
+                    WHALE ALERTS
+                </div>
+
+                <div class="space-y-4">
+
+                    <div class="text-emerald-400">
+                        🐋 $4.2k whale buy detected
+                    </div>
+
+                    <div class="text-cyan-400">
+                        🧠 Smart wallet entry
+                    </div>
+
+                    <div class="text-purple-400">
+                        🚀 Fresh wallets increasing
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="glass rounded-[30px] p-5">
+
+                <div class="text-zinc-400 text-sm mb-4">
+                    MARKET STATUS
+                </div>
+
+                <div class="space-y-4">
+
+                    <div>
+
+                        <div class="text-zinc-400 text-sm">
+                            Narrative
+                        </div>
+
+                        <div class="text-2xl font-black gradient">
+                            AI + BRAINROT
+                        </div>
+
+                    </div>
+
+                    <div>
+
+                        <div class="text-zinc-400 text-sm">
+                            Trend
+                        </div>
+
+                        <div class="text-2xl font-black text-emerald-400">
+                            BULLISH
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MOBILE NAV -->
+<div class="fixed bottom-0 left-0 right-0 glass border-t border-white/5 flex justify-around py-4 z-50">
+
+    <button class="text-emerald-400">
+        <i class="fa-solid fa-fire text-2xl"></i>
+    </button>
+
+    <button>
+        <i class="fa-solid fa-chart-line text-2xl"></i>
+    </button>
+
+    <button>
+        <i class="fa-solid fa-wallet text-2xl"></i>
+    </button>
+
+    <button>
+        <i class="fa-solid fa-user text-2xl"></i>
+    </button>
+
+</div>
+
+<script>
+
+let allTokens = [];
+
+function playAlert(){
+
+    document
+    .getElementById("ping-audio")
+    .play();
+}
+
+function formatMoney(num){
+    return Number(num || 0)
+    .toLocaleString();
+}
+
+function formatAge(timestamp){
+
+    if(!timestamp) return "NEW";
+
+    const mins =
+    Math.floor((Date.now()-timestamp)/60000);
+
+    if(mins < 1) return "NOW";
+
+    if(mins < 60) return mins+"m";
+
+    return Math.floor(mins/60)+"h";
+}
+
+function detectNarrative(name){
+
+    const lower =
+    name.toLowerCase();
+
+    if(lower.includes("ai"))
+        return "AI";
+
+    if(lower.includes("pepe"))
+        return "PEPE";
+
+    if(lower.includes("dog"))
+        return "DOG";
+
+    if(lower.includes("cat"))
+        return "CAT";
+
+    return "BRAINROT";
+}
+
+function convictionLevel(score){
+
+    if(score >= 90)
+        return "🟢 EARLY CULT";
+
+    if(score >= 75)
+        return "🟡 POSSIBLE RUNNER";
+
+    return "🔴 HYPE ONLY";
+}
+
+function calculateOrganicScore(pair){
+
+    let score = 0;
+
+    const volume =
+    pair.volume?.m5 || 0;
+
+    const liquidity =
+    pair.liquidity?.usd || 0;
+
+    const buys =
+    pair.txns?.m5?.buys || 0;
+
+    const sells =
+    pair.txns?.m5?.sells || 0;
+
+    const marketCap =
+    pair.marketCap || pair.fdv || 0;
+
+    if(marketCap < 250000) score += 20;
+    if(marketCap < 100000) score += 15;
+
+    if(volume > marketCap) score += 20;
+
+    if(buys > sells) score += 15;
+
+    if(liquidity > 10000) score += 15;
+
+    return Math.min(99,
+    Math.max(1,score));
+}
+
+function fundingText(pair){
+
+    const buys =
+    pair.txns?.m5?.buys || 0;
+
+    const sells =
+    pair.txns?.m5?.sells || 0;
+
+    const ratio =
+    buys / Math.max(1,sells);
+
+    if(ratio >= 2){
+        return `<span class="buying">
+        MEGA BUYING
+        </span>`;
+    }
+
+    if(ratio >= 1.2){
+        return `<span class="buying">
+        BUY PRESSURE
+        </span>`;
+    }
+
+    return `<span class="selling">
+    SELL PRESSURE
+    </span>`;
+}
+
+function rugScore(pair){
+
+    let score = 100;
+
+    if((pair.liquidity?.usd || 0) < 5000)
+        score -= 30;
+
+    if((pair.txns?.m5?.sells || 0) >
+       (pair.txns?.m5?.buys || 0))
+        score -= 20;
+
+    return Math.max(1,score);
+}
+
+function createRow(pair){
+
+    const score =
+    pair.organicScore;
+
+    const row =
+    document.createElement("div");
+
+    row.className =
+    "token-row p-4 border-b border-white/5 cursor-pointer";
+
+    row.innerHTML = `
+
+    <div class="flex items-center gap-3">
+
+        <img
+        src="${pair.info?.imageUrl ||
+        'https://dd.dexscreener.com/ds-data/tokens/solana/default.png'}"
+
+        class="w-14 h-14 rounded-2xl object-cover">
+
+        <div class="flex-1">
+
+            <div class="font-bold text-lg">
+                ${pair.baseToken.symbol}
+            </div>
+
+            <div class="text-xs text-zinc-400">
+                ${pair.dexId}
+            </div>
+
+        </div>
+
+        <div class="text-3xl font-black gradient">
+            ${score}
+        </div>
+
+    </div>
+
+    <div class="flex gap-2 mt-3 flex-wrap">
+
+        <span class="badge bg-emerald-500/20 text-emerald-400">
+            ${detectNarrative(pair.baseToken.name)}
+        </span>
+
+        <span class="badge bg-cyan-500/20 text-cyan-400">
+            ORGANIC
+        </span>
+
+    </div>
+
+    <div class="mt-3 text-xs text-zinc-400">
+
+        MCAP:
+        $${formatMoney(pair.marketCap || pair.fdv)}
+
+    </div>
+
+    <div class="text-xs text-emerald-400 mt-1">
+
+        VOL:
+        $${formatMoney(pair.volume?.m5)}
+
+    </div>
+
+    `;
+
+    row.onclick = () => {
+        viewPair(pair.pairAddress);
+    };
+
+    return row;
+}
+
+function pushLiveAlert(text){
+
+    const stream =
+    document.getElementById("live-stream");
+
+    const div =
+    document.createElement("div");
+
+    div.className =
+    "glass px-5 py-4 rounded-2xl animate-pulse";
+
+    div.innerHTML = text;
+
+    stream.prepend(div);
+
+    setTimeout(()=>{
+        div.remove();
+    },6000);
+}
+
+async function fetchNewPairs(){
+
+    try{
+
+        const response =
+        await fetch(
+        "https://api.dexscreener.com/token-profiles/latest/v1"
+        );
+
+        const profiles =
+        await response.json();
+
+        const addresses =
+        profiles
+        .slice(0,30)
+        .map(p => p.tokenAddress)
+        .join(",");
+
+        const pairsRes =
+        await fetch(
+        `https://api.dexscreener.com/latest/dex/tokens/${addresses}`
+        );
+
+        const data =
+        await pairsRes.json();
+
+        const narrative =
+        document.getElementById(
+        "narrative-filter"
+        ).value;
+
+        let filtered =
+        data.pairs
+
+        .filter(pair =>
+            pair.chainId === "solana"
+        )
+
+        .map(pair => ({
+            ...pair,
+            organicScore:
+            calculateOrganicScore(pair)
+        }))
+
+        .sort((a,b)=>
+            b.organicScore -
+            a.organicScore
+        )
+
+        .slice(0,25);
+
+        if(narrative !== "all"){
+
+            filtered =
+            filtered.filter(pair =>
+
+                detectNarrative(
+                pair.baseToken.name
+                ) === narrative
+            );
+        }
+
+        allTokens = filtered;
+
+        const container =
+        document.getElementById(
+        "tokens-list"
+        );
+
+        container.innerHTML = "";
+
+        filtered.forEach(pair => {
+
+            container.appendChild(
+                createRow(pair)
+            );
+
+            if(pair.organicScore >= 90){
+
+                pushLiveAlert(`
+                🚀 NEW GEM:
+                ${pair.baseToken.symbol}
+                (${pair.organicScore})
+                `);
+
+                playAlert();
+            }
+
+        });
+
+        if(filtered.length > 0){
+            viewPair(filtered[0].pairAddress);
+        }
+
+    }catch(err){
+
+        console.error(err);
+
+        document.getElementById(
+        "tokens-list"
+        ).innerHTML = `
+
+        <div class="p-6 text-red-400">
+
+            Failed to fetch live tokens.
+
+        </div>
+
+        `;
+    }
+}
+
+function copyCA(text){
+
+    navigator.clipboard.writeText(text);
+
+    alert("CA Copied ✅");
+}
+
+function viewPair(address){
+
+    const pair =
+    allTokens.find(
+        t => t.pairAddress === address
+    );
+
+    if(!pair) return;
+
+    const score =
+    pair.organicScore;
+
+    const ca =
+    pair.baseToken?.address ||
+    pair.pairAddress;
+
+    document.getElementById(
+    "current-token"
+    ).innerHTML = `
+
+    <div class="glass rounded-[35px] p-5">
+
+        <div class="flex flex-col items-center text-center">
+
+            <img
+            src="${pair.info?.imageUrl ||
+            'https://dd.dexscreener.com/ds-data/tokens/solana/default.png'}"
+
+            class="w-28 h-28 rounded-[30px] object-cover">
+
+            <div class="text-4xl font-black mt-4">
+                ${pair.baseToken.name}
+            </div>
+
+            <div class="text-zinc-400 mt-2 text-lg">
+                ${pair.baseToken.symbol}
+            </div>
+
+            <div class="text-7xl font-black gradient mt-5">
+                ${score}
+            </div>
+
+            <div class="text-zinc-400">
+                Organic Score
+            </div>
+
+            <div class="mt-4 text-xl font-black">
+                ${convictionLevel(score)}
+            </div>
+
+        </div>
+
+    </div>
+
+    `;
+
+    document.getElementById(
+    "metrics-panel"
+    ).innerHTML = `
+
+    <div class="space-y-4">
+
+        <div class="glass rounded-[30px] p-5">
+
+            <div class="flex justify-between items-center mb-3">
+
+                <div class="text-zinc-400 text-sm">
+                    Contract Address
+                </div>
+
+                <button
+                onclick="copyCA('${ca}')"
+
+                class="bg-emerald-500 text-black px-4 py-2 rounded-2xl font-bold text-sm">
+
+                    COPY
+
+                </button>
+
+            </div>
+
+            <div class="font-mono text-xs break-all leading-6">
+                ${ca}
+            </div>
+
+        </div>
+
+        <div class="glass rounded-[30px] p-5">
+
+            <div class="text-zinc-400 text-sm">
+                Price USD
+            </div>
+
+            <div class="text-3xl font-black mt-2">
+                $${Number(pair.priceUsd || 0).toFixed(8)}
+            </div>
+
+        </div>
+
+        <div class="glass rounded-[30px] p-5">
+
+            <div class="text-zinc-400 text-sm">
+                Market Cap
+            </div>
+
+            <div class="text-3xl font-black mt-2">
+                $${formatMoney(pair.marketCap || pair.fdv)}
+            </div>
+
+        </div>
+
+        <div class="glass rounded-[30px] p-5">
+
+            <div class="text-zinc-400 text-sm">
+                Liquidity
+            </div>
+
+            <div class="text-3xl font-black mt-2">
+                $${formatMoney(pair.liquidity?.usd)}
+            </div>
+
+        </div>
+
+        <div class="glass rounded-[30px] p-5">
+
+            <div class="text-zinc-400 text-sm">
+                5m Volume
+            </div>
+
+            <div class="text-3xl font-black text-emerald-400 mt-2">
+                $${formatMoney(pair.volume?.m5)}
+            </div>
+
+        </div>
+
+        <div class="glass rounded-[30px] p-5">
+
+            <div class="text-zinc-400 text-sm mb-4">
+                Transactions
+            </div>
+
+            <div class="flex justify-between">
+
+                <div>
+
+                    <div class="text-zinc-400 text-sm">
+                        Buys
+                    </div>
+
+                    <div class="text-4xl font-black text-emerald-400 mt-2">
+                        ${pair.txns?.m5?.buys || 0}
+                    </div>
+
+                </div>
+
+                <div>
+
+                    <div class="text-zinc-400 text-sm">
+                        Sells
+                    </div>
+
+                    <div class="text-4xl font-black text-red-400 mt-2">
+                        ${pair.txns?.m5?.sells || 0}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="glass rounded-[30px] p-5">
+
+            <div class="text-zinc-400 text-sm">
+                Funding Pressure
+            </div>
+
+            <div class="text-3xl font-black mt-3">
+                ${fundingText(pair)}
+            </div>
+
+        </div>
+
+        <div class="glass rounded-[30px] p-5">
+
+            <div class="text-zinc-400 text-sm">
+                Token Age
+            </div>
+
+            <div class="text-3xl font-black mt-2">
+                ${formatAge(pair.pairCreatedAt)}
+            </div>
+
+        </div>
+
+        <div class="glass rounded-[30px] p-5">
+
+            <div class="text-zinc-400 text-sm">
+                Exchange
+            </div>
+
+            <div class="text-3xl font-black uppercase mt-2">
+                ${pair.dexId}
+            </div>
+
+        </div>
+
+        <div class="glass rounded-[30px] p-5">
+
+            <div class="text-zinc-400 text-sm">
+                SAFE SCORE
+            </div>
+
+            <div class="text-5xl font-black mt-3 text-emerald-400">
+                ${rugScore(pair)}/100
+            </div>
+
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 pb-10">
+
+            <a
+            href="https://dexscreener.com/solana/${pair.pairAddress}"
+            target="_blank"
+
+            class="bg-white text-black py-5 rounded-[28px] text-center font-black">
+
+                CHART
+
+            </a>
+
+            <button
+            onclick="alert('Wallet integration next 🚀')"
+
+            class="bg-gradient-to-r from-emerald-400 to-cyan-400 text-black py-5 rounded-[28px] font-black">
+
+                BUY
+
+            </button>
+
+        </div>
+
+    </div>
+
+    `;
+}
+
+tsParticles.load("tsparticles",{
+    particles:{
+        number:{value:40},
+        color:{value:"#10b981"},
+        move:{enable:true,speed:1},
+        size:{value:2}
+    }
+});
+
+window.onload = () => {
+
+    fetchNewPairs();
+
+    setInterval(
+        fetchNewPairs,
+        20000
+    );
+};
+
+</script>
+
+</body>
+</html>
